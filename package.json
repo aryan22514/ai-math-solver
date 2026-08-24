@@ -1,0 +1,38 @@
+{
+  "name": "ai-math-solver",
+  "version": "1.0.0",
+  "description": "An agentic AI math solver that breaks down problems step-by-step, generates practice questions, and adapts difficulty",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts"
+  },
+  "keywords": [
+    "agentic-ai",
+    "math-solver",
+    "ai-agent",
+    "typescript",
+    "gemini",
+    "step-by-step"
+  ],
+  "author": "Aryan Mehtele",
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^2.18.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "multer": "^2.2.0",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^22.5.0",
+    "@types/uuid": "^10.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.4"
+  }
+}

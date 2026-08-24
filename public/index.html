@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Math Solver</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 1rem;
+    }
+
+    .input-section {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #334155;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 1rem;
+      color: #e2e8f0;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #818cf8;
+    }
+
+    textarea::placeholder { color: #64748b; }
+
+    /* Image upload area */
+    .upload-area {
+      margin-top: 0.75rem;
+      border: 2px dashed #475569;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .upload-area:hover {
+      border-color: #818cf8;
+      background: rgba(129, 140, 248, 0.05);
+    }
+
+    .upload-area.has-image {
+      border-color: #22c55e;
+      border-style: solid;
+      padding: 0.5rem;
+    }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .upload-text {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .upload-text span {
+      color: #818cf8;
+      font-weight: 600;
+    }
+
+    .upload-preview {
+      display: none;
+      position: relative;
+    }
+
+    .upload-preview img {
+      max-height: 200px;
+      max-width: 100%;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .upload-preview .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .upload-placeholder {
+      display: block;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.65rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #818cf8, #a78bfa);
+      color: #fff;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(129,140,248,0.3); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .btn-secondary:hover { background: #475569; }
+
+    .btn-hint {
+      background: #164e63;
+      color: #67e8f9;
+    }
+    .btn-hint:hover { background: #155e75; }
+
+    /* Results */
+    .result-section {
+      display: none;
+    }
+
+    .result-section.visible {
+      display: block;
+    }
+
+    .classification {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-domain { background: #1e3a5f; color: #7dd3fc; }
+    .badge-difficulty { background: #3b1f5e; color: #c084fc; }
+
+    .step-card {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid #818cf8;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-number {
+      font-size: 0.75rem;
+      color: #818cf8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.3rem;
+    }
+
+    .step-description {
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-expression {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      background: #0f172a;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      color: #a5f3fc;
+      margin-bottom: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .step-explanation {
+      color: #94a3b8;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .final-answer {
+      background: linear-gradient(135deg, #1e3a5f, #1e293b);
+      border: 1px solid #818cf8;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .final-answer h3 {
+      color: #818cf8;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .final-answer p {
+      font-size: 1.3rem;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      color: #a5f3fc;
+    }
+
+    /* Hint section */
+    .hint-box {
+      background: #164e63;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      border-left: 3px solid #22d3ee;
+      display: none;
+    }
+
+    .hint-box.visible { display: block; }
+
+    .hint-box h4 { color: #67e8f9; margin-bottom: 0.4rem; }
+    .hint-box p { color: #a5f3fc; font-size: 0.95rem; }
+
+    /* Practice section */
+    .practice-card {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid #a78bfa;
+    }
+
+    .practice-card h4 { color: #c4b5fd; margin-bottom: 0.5rem; }
+    .practice-card .hint-toggle {
+      color: #818cf8;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .practice-card .hint-toggle:hover { text-decoration: underline; }
+    .practice-hidden { display: none; color: #94a3b8; margin-top: 0.4rem; font-size: 0.9rem; }
+
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .loading.visible { display: block; }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #334155;
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading p { color: #94a3b8; }
+
+    .examples {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .example-chip {
+      padding: 0.35rem 0.75rem;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .example-chip:hover {
+      border-color: #818cf8;
+      color: #c4b5fd;
+    }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Math Solver</h1>
+      <p>Agentic AI that solves problems step-by-step and adapts to your level</p>
+    </header>
+
+    <div class="input-section">
+      <textarea id="problemInput" placeholder="Enter or paste a math problem — short equations, long word problems, or full questions from your textbook...
+
+Example: A train leaves Station A at 9:00 AM traveling at 60 km/h. Another train leaves Station B (300 km away) at 10:00 AM traveling toward Station A at 80 km/h. At what time do they meet?"></textarea>
+      <div class="examples">
+        <span class="example-chip" onclick="setExample(this)">Solve x^2 - 5x + 6 = 0</span>
+        <span class="example-chip" onclick="setExample(this)">Find derivative of x^3 * sin(x)</span>
+        <span class="example-chip" onclick="setExample(this)">Integrate (2x + 3)dx from 0 to 5</span>
+        <span class="example-chip" onclick="setExample(this)">P(A or B) if P(A)=0.3, P(B)=0.5, independent</span>
+        <span class="example-chip" onclick="setExample(this)">Find eigenvalues of [[2,1],[1,2]]</span>
+        <span class="example-chip" onclick="setExample(this)">A store sells apples at $2 each and oranges at $3 each. If you buy 12 fruits for $31, how many of each did you buy?</span>
+      </div>
+
+      <div class="or-divider">or upload an image</div>
+
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="imageInput" accept="image/*" onchange="handleImageSelect(event)" />
+        <div class="upload-placeholder" id="uploadPlaceholder">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">
+            <span>Click to upload</span> or drag a photo of your math problem
+          </div>
+        </div>
+        <div class="upload-preview" id="uploadPreview">
+          <img id="previewImg" src="" alt="Preview" />
+          <button class="remove-btn" onclick="removeImage(event)" title="Remove image">x</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="solveBtn" onclick="solveProblem()">Solve Step-by-Step</button>
+        <button class="btn-hint" onclick="getHint()">Hint</button>
+        <button class="btn-secondary" onclick="getPractice()">Practice Similar</button>
+      </div>
+    </div>
+
+    <div class="hint-box" id="hintBox">
+      <h4>Hint</h4>
+      <p id="hintText"></p>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Agent is reasoning through the problem...</p>
+    </div>
+
+    <div class="result-section" id="results">
+      <div class="classification" id="classification"></div>
+      <div id="steps"></div>
+      <div class="final-answer" id="finalAnswer" style="display:none">
+        <h3>Final Answer</h3>
+        <p id="answerText"></p>
+      </div>
+    </div>
+
+    <div id="practiceSection"></div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let hintLevel = 0;
+    let lastSolution = null;
+    let selectedFile = null;
+
+    function setExample(el) {
+      document.getElementById('problemInput').value = el.textContent;
+      removeImage(); // clear any image when using text example
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('uploadPreview').style.display = 'block';
+        document.getElementById('uploadPlaceholder').style.display = 'none';
+        document.getElementById('uploadArea').classList.add('has-image');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage(event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      selectedFile = null;
+      document.getElementById('imageInput').value = '';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('uploadPreview').style.display = 'none';
+      document.getElementById('uploadPlaceholder').style.display = 'block';
+      document.getElementById('uploadArea').classList.remove('has-image');
+    }
+
+    // Drag and drop support
+    const uploadArea = document.getElementById('uploadArea');
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = '#818cf8';
+      uploadArea.style.background = 'rgba(129, 140, 248, 0.1)';
+    });
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.borderColor = '';
+      uploadArea.style.background = '';
+    });
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = '';
+      uploadArea.style.background = '';
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const input = document.getElementById('imageInput');
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        handleImageSelect({ target: input });
+      }
+    });
+
+    async function solveProblem() {
+      const problem = document.getElementById('problemInput').value.trim();
+      if (!problem && !selectedFile) return;
+
+      const btn = document.getElementById('solveBtn');
+      btn.disabled = true;
+      document.getElementById('loading').classList.add('visible');
+      document.getElementById('results').classList.remove('visible');
+      document.getElementById('hintBox').classList.remove('visible');
+      document.getElementById('practiceSection').innerHTML = '';
+      hintLevel = 0;
+
+      try {
+        let res;
+
+        if (selectedFile) {
+          // Use FormData for image upload
+          const formData = new FormData();
+          formData.append('image', selectedFile);
+          if (problem) formData.append('problem', problem);
+
+          res = await fetch(`${API}/solve`, {
+            method: 'POST',
+            body: formData
+          });
+        } else {
+          // Use JSON for text-only
+          res = await fetch(`${API}/solve`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ problem })
+          });
+        }
+
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.error);
+
+        lastSolution = data.solution;
+        renderSolution(data.solution);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        document.getElementById('loading').classList.remove('visible');
+      }
+    }
+
+    function renderSolution(solution) {
+      // Classification badges
+      const classDiv = document.getElementById('classification');
+      classDiv.innerHTML = `
+        <span class="badge badge-domain">${solution.domain}</span>
+        <span class="badge badge-difficulty">${solution.difficulty}</span>
+      `;
+
+      // Steps
+      const stepsDiv = document.getElementById('steps');
+      stepsDiv.innerHTML = '';
+
+      solution.solution.forEach((step, i) => {
+        const card = document.createElement('div');
+        card.className = 'step-card';
+        card.style.animationDelay = `${i * 0.1}s`;
+        card.innerHTML = `
+          <div class="step-number">Step ${step.stepNumber}</div>
+          <div class="step-description">${step.description}</div>
+          <div class="step-expression">${step.expression}</div>
+          <div class="step-explanation">${step.explanation}</div>
+        `;
+        stepsDiv.appendChild(card);
+      });
+
+      // Final answer
+      if (solution.finalAnswer) {
+        document.getElementById('finalAnswer').style.display = 'block';
+        document.getElementById('answerText').textContent = solution.finalAnswer;
+      }
+
+      document.getElementById('results').classList.add('visible');
+    }
+
+    async function getHint() {
+      const problem = document.getElementById('problemInput').value.trim();
+      if (!problem) return;
+
+      hintLevel = Math.min(hintLevel + 1, 3);
+
+      try {
+        const res = await fetch(`${API}/hint`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ problem, level: hintLevel })
+        });
+
+        const data = await res.json();
+        document.getElementById('hintText').textContent =
+          `[Level ${hintLevel}/3] ${data.hint}`;
+        document.getElementById('hintBox').classList.add('visible');
+      } catch (err) {
+        alert('Error getting hint');
+      }
+    }
+
+    async function getPractice() {
+      const problem = document.getElementById('problemInput').value.trim();
+      if (!problem && !lastSolution) return;
+
+      const domain = lastSolution?.domain || 'algebra';
+      const difficulty = lastSolution?.difficulty || 'medium';
+      const concept = problem || 'general math';
+
+      try {
+        const res = await fetch(`${API}/practice`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain, difficulty, concept, count: 3 })
+        });
+
+        const data = await res.json();
+        renderPractice(data.problems || []);
+      } catch (err) {
+        alert('Error generating practice');
+      }
+    }
+
+    function renderPractice(problems) {
+      const section = document.getElementById('practiceSection');
+      section.innerHTML = '<h3 style="color:#c4b5fd; margin: 1.5rem 0 1rem;">Practice Problems</h3>';
+
+      problems.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'practice-card';
+        card.innerHTML = `
+          <h4>Problem ${i + 1}</h4>
+          <p>${p.question}</p>
+          <div class="hint-toggle" onclick="this.nextElementSibling.style.display='block'; this.style.display='none'">
+            Show hint
+          </div>
+          <div class="practice-hidden">Hint: ${p.hint}</div>
+          <div class="hint-toggle" onclick="this.nextElementSibling.style.display='block'; this.style.display='none'" style="margin-top:0.4rem">
+            Show answer
+          </div>
+          <div class="practice-hidden" style="color:#a5f3fc">Answer: ${p.answer}</div>
+        `;
+        section.appendChild(card);
+      });
+    }
+
+    // Solve on Ctrl+Enter
+    document.getElementById('problemInput').addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') solveProblem();
+    });
+  </script>
+</body>
+</html>
